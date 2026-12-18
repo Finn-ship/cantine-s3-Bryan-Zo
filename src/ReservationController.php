@@ -21,31 +21,74 @@ final class ReservationController
     /**
      * POST /reserver : valide la saisie, puis ré-affiche la page avec le résultat.
      */
+
     public static function reserver(): void
     {
-        $pdo = Database::connexion();
-        $saisie = Flight::request()->data->getData();
+        try {
+            $pdo = Database::connexion();
+            $saisie = Flight::request()->data->getData();
 
-        // saisie() est la fonction de validation globale (R1 à R4)
-        $erreurs = saisie($pdo, $saisie);
+            $erreurs = saisie($pdo, $saisie);
 
-        if ($erreurs !== []) {
+            if ($erreurs !== []) {
+                self::afficher(
+                    pdo: $pdo,
+                    message: implode(' ', $erreurs),
+                    type: 'erreur',
+                    saisie: $saisie,
+                );
+                return;
+            }
+
+            $dateJour = trim((string) ($saisie['date_jour'] ?? ''))
+                ?: self::DATE_JOUR_DEFAUT;
+
+            $montant = 0;
+
+            $stmt = $pdo->prepare(
+                'INSERT INTO reservations
+                    (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+                VALUES
+                    (:client, :menu, :couverts, :date_debut, :date_fin, :montant, :statut, :date_reservation)'
+            );
+
+            $stmt->execute([
+                ':client'           => trim((string) $saisie['client']),
+                ':menu'             => $saisie['menu'],
+                ':couverts'         => (int) $saisie['couverts'],
+                ':date_debut'       => $saisie['date_debut'],
+                ':date_fin'         => $saisie['date_fin'],
+                ':montant'          => $montant,
+                ':statut'           => 'confirmee',
+                ':date_reservation' => $dateJour,
+            ]);
+
             self::afficher(
                 pdo: $pdo,
-                message: implode(' ', $erreurs),
-                type: 'erreur',
-                saisie: $saisie,
+                message: 'Réservation enregistrée (n° ' . $pdo->lastInsertId() . ').',
+                type: 'succes',
             );
-            return;
-        }
 
-        // Saisie valide : le calcul du montant (R5) et l'INSERT viendront ici.
-        self::afficher(
-            pdo: $pdo,
-            message: 'La saisie est valide.',
-            type: 'succes',
-        );
+        } catch (\PDOException $e) {
+
+            error_log($e->getMessage());
+
+            Flight::halt(500, 'Une erreur est survenue lors de l’enregistrement de la réservation.');
+
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
+
+            Flight::halt(
+                500,
+                '<pre>'
+                . htmlspecialchars(get_class($e) . ' : ' . $e->getMessage()) . "\n"
+                . htmlspecialchars($e->getFile() . ':' . $e->getLine()) . "\n\n"
+                . htmlspecialchars($e->getTraceAsString())
+                . '</pre>'
+            );
+        }
     }
+
 
     /**
      * Affiche la vue d'accueil avec les données communes aux deux routes.

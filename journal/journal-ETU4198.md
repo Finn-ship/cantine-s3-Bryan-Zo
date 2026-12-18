@@ -14,8 +14,13 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
+| 18/12/2026 | Premier Commit  | 7bd9b46 | | |
+| 18/12/2026 | T1 | 7bd9b46 | | |
+| 18/12/2026 | T2 | 7bd9b46 | | |
+| 18/12/2026 | T3 | 7bd9b46 | | |
+| 18/12/2026 | T4 | 7bd9b46 | | |
+| 18/12/2026 | Enregistrement des réservations niveau 1 | 7bd9b46 | | |
+
 | | | | | |
 
 ## Difficultés rencontrées

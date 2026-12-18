@@ -4,7 +4,7 @@
 
 - **Nom et prénom** : 
 - **Numéro d'étudiant** : ETU
-- **Rôle dans le binôme** : A 
+- **Rôle dans le binôme** : A ou B
 - **Dépôt** : 
 - **Binôme** : 
 

@@ -80,15 +80,12 @@ function saisie_r2(array $saisie): array
     // Calcul de la durée, bornes comprises
     $duree = $debut->diff($fin)->days + 1;
 
-    if ($duree <= 5) {
+    if ($duree > 5) {
         return [
-            "Du {$texteDebut} au {$texteFin}, c'est {$duree} jours : accepté."
+            "Du {$texteDebut} au {$texteFin}, c'est {$duree} jours : refusé."
         ];
     }
-
-    return [
-        "Du {$texteDebut} au {$texteFin}, c'est {$duree} jours : refusé."
-    ];
+    return $erreurs;
 }
 
 
